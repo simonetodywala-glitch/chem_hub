@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChemHub — Stoichiometry</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf9f5;
+  --bg2: #f3f1ea;
+  --surface: #ffffff;
+  --border: #e2ddd4;
+  --border2: #ccc8bc;
+  --ink: #1a2340;
+  --ink2: #4a5168;
+  --ink3: #8a8fa8;
+  --teal: #0d9488;
+  --teal-light: #ccfbf1;
+  --teal-mid: #5eead4;
+  --amber: #d97706;
+  --amber-light: #fef3c7;
+  --red: #dc2626;
+  --red-light: #fee2e2;
+  --green: #16a34a;
+  --green-light: #dcfce7;
+  --navy: #1a2340;
+  --shadow: 0 2px 12px rgba(26,35,64,0.08);
+  --shadow-md: 0 4px 24px rgba(26,35,64,0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  /* subtle graph paper grid */
+  background-image:
+    linear-gradient(rgba(26,35,64,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(26,35,64,0.03) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* ── Screens ── */
+.screen { display: none; min-height: 100vh; padding: 2rem 1rem 6rem; animation: fadeUp .35s ease both; }
+.screen.active { display: block; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+.wrap { max-width: 780px; margin: 0 auto; }
+
+/* ── Top nav ── */
+.topnav {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 2.5rem; padding-bottom: 1rem;
+  border-bottom: 2px solid var(--border);
+}
+.logo-mark {
+  font-family: 'Crimson Pro', serif;
+  font-size: 1.5rem; font-weight: 700; color: var(--teal);
+  letter-spacing: -.5px;
+}
+.logo-mark span { color: var(--ink); }
+.back-btn {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 9px; padding: .4rem .9rem; font-size: .82rem;
+  font-weight: 600; color: var(--ink2); cursor: pointer;
+  transition: all .2s; font-family: 'DM Sans', sans-serif;
+}
+.back-btn:hover { border-color: var(--teal); color: var(--teal); }
+
+/* ══════════════════════════════════════
+   HOME SCREEN
+══════════════════════════════════════ */
+.home-hero { text-align: center; margin-bottom: 3rem; }
+.home-hero h1 {
+  font-family: 'Crimson Pro', serif;
+  font-size: 2.8rem; font-weight: 700; color: var(--ink);
+  letter-spacing: -.5px; line-height: 1.15; margin-bottom: .6rem;
+}
+.home-hero h1 em { color: var(--teal); font-style: italic; }
+.home-hero p { color: var(--ink2); font-size: 1rem; font-weight: 500; max-width: 480px; margin: 0 auto; line-height: 1.6; }
+
+/* Roadmap */
+.roadmap-label {
+  font-size: .72rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1.5px; color: var(--ink3); margin-bottom: 1.25rem;
+}
+.roadmap {
+  display: flex; flex-direction: column; gap: 0;
+  position: relative;
+}
+.roadmap::before {
+  content: '';
+  position: absolute; left: 26px; top: 26px; bottom: 26px;
+  width: 2px; background: var(--border2);
+  z-index: 0;
+}
+
+.topic-row {
+  display: flex; align-items: flex-start; gap: 1rem;
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 1.1rem 1.3rem;
+  margin-bottom: .75rem; cursor: pointer;
+  transition: all .2s; position: relative; z-index: 1;
+  box-shadow: var(--shadow);
+}
+.topic-row:hover { border-color: var(--teal); transform: translateX(4px); box-shadow: var(--shadow-md); }
+
+.topic-node {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--bg2); border: 2px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .8rem; font-weight: 800; color: var(--ink3);
+  flex-shrink: 0; transition: all .2s;
+}
+.topic-row:hover .topic-node { background: var(--teal); border-color: var(--teal); color: #fff; }
+.topic-node.done { background: var(--teal); border-color: var(--teal); color: #fff; }
+.topic-node.done::after { content: '✓'; }
+
+.topic-info { flex: 1; }
+.topic-name { font-weight: 700; font-size: 1rem; color: var(--ink); margin-bottom: .2rem; }
+.topic-desc { font-size: .82rem; color: var(--ink2); line-height: 1.5; }
+.topic-progress-bar {
+  display: flex; gap: 3px; margin-top: .5rem;
+}
+.prog-dot {
+  width: 20px; height: 4px; border-radius: 2px;
+  background: var(--border2); transition: background .3s;
+}
+.prog-dot.done { background: var(--teal); }
+
+.topic-arrow { color: var(--ink3); font-size: 1.1rem; align-self: center; transition: color .2s; }
+.topic-row:hover .topic-arrow { color: var(--teal); }
+
+/* ══════════════════════════════════════
+   TOPIC SCREEN
+══════════════════════════════════════ */
+.topic-header { margin-bottom: 1.75rem; }
+.topic-header h2 {
+  font-family: 'Crimson Pro', serif;
+  font-size: 2rem; font-weight: 700; color: var(--ink);
+  margin-bottom: .3rem;
+}
+.topic-header p { color: var(--ink2); font-size: .92rem; font-weight: 500; }
+
+/* Tabs */
+.tabs {
+  display: flex; gap: .4rem; margin-bottom: 1.75rem;
+  border-bottom: 2px solid var(--border); padding-bottom: 0;
+  flex-wrap: wrap;
+}
+.tab {
+  padding: .55rem 1rem; font-size: .82rem; font-weight: 700;
+  color: var(--ink3); cursor: pointer; border-bottom: 2.5px solid transparent;
+  margin-bottom: -2px; transition: all .2s; white-space: nowrap;
+  background: none; border-top: none; border-left: none; border-right: none;
+  font-family: 'DM Sans', sans-serif;
+}
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--teal); border-bottom-color: var(--teal); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeUp .3s ease both; }
+
+/* ── Concept panel ── */
+.concept-chunk {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 1.4rem 1.5rem; margin-bottom: 1rem;
+  box-shadow: var(--shadow); opacity: 0; transform: translateY(10px);
+  transition: opacity .4s, transform .4s;
+}
+.concept-chunk.revealed { opacity: 1; transform: translateY(0); }
+.concept-chunk.active-chunk { border-color: var(--teal); }
+
+.chunk-label {
+  font-size: .7rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--teal); margin-bottom: .6rem;
+}
+.chunk-title {
+  font-family: 'Crimson Pro', serif;
+  font-size: 1.25rem; font-weight: 700; color: var(--ink); margin-bottom: .6rem;
+}
+.chunk-body { font-size: .92rem; color: var(--ink2); line-height: 1.75; font-weight: 500; }
+.chunk-body strong { color: var(--ink); }
+
+.analogy-box {
+  background: var(--amber-light); border: 1.5px solid #fde68a;
+  border-radius: 10px; padding: .85rem 1.1rem; margin-top: .9rem;
+  font-size: .88rem; color: #92400e; font-weight: 600; line-height: 1.6;
+}
+.analogy-box::before { content: '🍳 Analogy: '; font-weight: 800; }
+
+.formula-box {
+  background: var(--teal-light); border: 1.5px solid var(--teal-mid);
+  border-radius: 10px; padding: .85rem 1.1rem; margin-top: .9rem;
+  font-family: 'DM Mono', monospace; font-size: .9rem;
+  color: #134e4a; line-height: 1.8;
+}
+
+.next-chunk-btn {
+  background: var(--teal); color: #fff; border: none;
+  border-radius: 10px; padding: .6rem 1.4rem; font-size: .88rem;
+  font-weight: 700; cursor: pointer; margin-top: 1.1rem;
+  transition: all .2s; font-family: 'DM Sans', sans-serif;
+}
+.next-chunk-btn:hover { background: #0f766e; transform: translateY(-1px); }
+.next-chunk-btn:disabled { opacity: .35; cursor: not-allowed; transform: none; }
+
+.proceed-btn {
+  width: 100%; background: linear-gradient(135deg, var(--teal), #0f766e);
+  color: #fff; border: none; border-radius: 13px; padding: 1rem;
+  font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 1.5rem;
+  transition: all .25s; font-family: 'DM Sans', sans-serif;
+  box-shadow: 0 4px 16px rgba(13,148,136,.25); display: none;
+}
+.proceed-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(13,148,136,.35); }
+
+/* ── Worked example panel ── */
+.worked-step {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 1.3rem 1.5rem; margin-bottom: .85rem;
+  box-shadow: var(--shadow); opacity: 0; transform: translateY(10px);
+  transition: opacity .4s, transform .4s;
+}
+.worked-step.revealed { opacity: 1; transform: translateY(0); }
+.worked-step.active-ws { border-color: var(--teal); }
+
+.ws-header { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; }
+.ws-num {
+  width: 28px; height: 28px; background: var(--teal); color: #fff;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: .75rem; font-weight: 800; flex-shrink: 0;
+}
+.ws-title { font-weight: 700; font-size: .97rem; }
+.ws-body { font-size: .9rem; color: var(--ink2); line-height: 1.7; font-weight: 500; }
+.ws-body strong { color: var(--ink); }
+.ws-math {
+  font-family: 'DM Mono', monospace; background: var(--bg2);
+  border: 1px solid var(--border); border-radius: 9px;
+  padding: .7rem 1rem; margin-top: .7rem; font-size: .88rem;
+  color: var(--ink); line-height: 1.9; white-space: pre-wrap;
+}
+
+/* ── Practice panels (simple, applied, mcq) ── */
+.practice-header-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.25rem; flex-wrap: wrap; gap: .5rem;
+}
+.pstats { display: flex; gap: .5rem; }
+.pstat {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 9px; padding: .3rem .7rem; font-size: .78rem; font-weight: 700; color: var(--ink2);
+}
+.pstat span { color: var(--ink); }
+
+.q-card {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 16px; padding: 1.75rem; box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
+}
+.q-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 3px; background: linear-gradient(90deg, var(--teal), var(--teal-mid));
+}
+.q-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.1rem; }
+.q-label { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--ink3); }
+.diff-pill {
+  font-size: .68rem; font-weight: 700; padding: .2rem .55rem;
+  border-radius: 999px; text-transform: uppercase; letter-spacing: .4px;
+}
+.diff-easy { background: var(--green-light); color: var(--green); }
+.diff-med  { background: var(--amber-light); color: var(--amber); }
+.diff-hard { background: var(--red-light); color: var(--red); }
+
+.q-text {
+  font-family: 'Crimson Pro', serif; font-size: 1.25rem; font-weight: 600;
+  color: var(--ink); line-height: 1.5; margin-bottom: 1.25rem;
+}
+
+/* MCQ options */
+.mcq-options { display: flex; flex-direction: column; gap: .6rem; margin-bottom: 1rem; }
+.mcq-opt {
+  background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: 11px; padding: .85rem 1.1rem; cursor: pointer;
+  transition: all .2s; font-size: .92rem; font-weight: 600; color: var(--ink2);
+  display: flex; align-items: center; gap: .75rem; text-align: left;
+}
+.mcq-opt:hover { border-color: var(--teal); color: var(--ink); background: var(--teal-light); }
+.mcq-opt.selected { border-color: var(--teal); background: var(--teal-light); color: var(--ink); }
+.mcq-opt.correct-opt { border-color: var(--green); background: var(--green-light); color: var(--green); }
+.mcq-opt.wrong-opt { border-color: var(--red); background: var(--red-light); color: var(--red); }
+.opt-letter {
+  width: 26px; height: 26px; border-radius: 50%; background: var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .75rem; font-weight: 800; flex-shrink: 0; transition: all .2s;
+}
+.mcq-opt.selected .opt-letter { background: var(--teal); color: #fff; }
+.mcq-opt.correct-opt .opt-letter { background: var(--green); color: #fff; }
+.mcq-opt.wrong-opt .opt-letter { background: var(--red); color: #fff; }
+
+/* Text answer */
+.ans-row { display: flex; gap: .65rem; align-items: center; margin-bottom: .8rem; }
+.ans-input {
+  flex: 1; background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: 11px; padding: .7rem 1rem;
+  font-family: 'DM Mono', monospace; font-size: .92rem; color: var(--ink);
+  outline: none; transition: border-color .2s;
+}
+.ans-input:focus { border-color: var(--teal); }
+.ans-input.correct { border-color: var(--green); background: var(--green-light); }
+.ans-input.wrong { border-color: var(--red); background: var(--red-light); }
+
+.check-btn {
+  background: var(--teal); color: #fff; border: none;
+  border-radius: 11px; padding: .7rem 1.3rem; font-size: .88rem;
+  font-weight: 700; cursor: pointer; transition: all .2s;
+  font-family: 'DM Sans', sans-serif; white-space: nowrap;
+}
+.check-btn:hover { background: #0f766e; }
+.check-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+.submit-mcq-btn {
+  background: var(--teal); color: #fff; border: none;
+  border-radius: 11px; padding: .7rem 1.75rem; font-size: .9rem;
+  font-weight: 700; cursor: pointer; transition: all .2s;
+  font-family: 'DM Sans', sans-serif; margin-bottom: .8rem;
+}
+.submit-mcq-btn:hover { background: #0f766e; }
+.submit-mcq-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+.feedback-row { min-height: 1.3rem; font-size: .85rem; font-weight: 700; margin-bottom: .5rem; }
+.feedback-row.correct { color: var(--green); }
+.feedback-row.wrong { color: var(--red); }
+
+.mcq-explain {
+  display: none; background: var(--teal-light); border: 1.5px solid var(--teal-mid);
+  border-radius: 10px; padding: .85rem 1.1rem; font-size: .88rem;
+  color: #134e4a; font-weight: 600; line-height: 1.6; margin-bottom: .8rem;
+}
+.mcq-explain.visible { display: block; }
+
+/* Hint */
+.hint-area { margin-top: .2rem; }
+.hint-btn {
+  font-size: .78rem; font-weight: 700; color: var(--teal); cursor: pointer;
+  background: none; border: 1.5px solid var(--teal); border-radius: 8px;
+  padding: .22rem .65rem; transition: all .2s; font-family: 'DM Sans', sans-serif;
+}
+.hint-btn:disabled { opacity: .35; cursor: not-allowed; color: var(--ink3); border-color: var(--border); }
+.hint-lock { font-size: .72rem; color: var(--ink3); font-weight: 600; font-style: italic; margin-top: .35rem; }
+.hint-box {
+  display: none; background: var(--amber-light); border: 1.5px solid #fde68a;
+  border-radius: 9px; padding: .65rem .9rem; margin-top: .6rem;
+  font-size: .84rem; color: #92400e; font-weight: 600; line-height: 1.6;
+}
+.hint-box.open { display: block; }
+
+.next-q-btn {
+  width: 100%; background: var(--bg2); border: 1.5px solid var(--border);
+  border-radius: 11px; color: var(--ink); padding: .75rem; font-size: .9rem;
+  font-weight: 700; cursor: pointer; transition: all .2s; font-family: 'DM Sans', sans-serif;
+  display: none; margin-top: .9rem;
+}
+.next-q-btn.visible { display: block; }
+.next-q-btn:hover { border-color: var(--teal); color: var(--teal); }
+
+/* ══════════════════════════════════════
+   AI TUTOR CHAT
+══════════════════════════════════════ */
+.chat-fab {
+  position: fixed; bottom: 1.5rem; right: 1.5rem;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--navy); color: #fff; border: none;
+  cursor: pointer; font-size: 1.3rem;
+  box-shadow: 0 4px 20px rgba(26,35,64,.25);
+  transition: all .25s; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+}
+.chat-fab:hover { transform: scale(1.08); background: var(--teal); }
+.chat-fab-label {
+  position: fixed; bottom: 1.5rem; right: 5rem;
+  background: var(--navy); color: #fff; font-size: .78rem; font-weight: 700;
+  padding: .4rem .8rem; border-radius: 999px; z-index: 100;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+  white-space: nowrap;
+}
+.chat-fab:hover + .chat-fab-label { opacity: 1; }
+
+.chat-panel {
+  position: fixed; bottom: 0; right: 0; left: 0;
+  max-width: 480px; margin: 0 auto;
+  background: var(--surface); border-radius: 20px 20px 0 0;
+  box-shadow: 0 -8px 40px rgba(26,35,64,.18);
+  z-index: 200; transform: translateY(100%);
+  transition: transform .35s cubic-bezier(.34,1.2,.64,1);
+  display: flex; flex-direction: column;
+  max-height: 75vh;
+}
+.chat-panel.open { transform: translateY(0); }
+
+.chat-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.1rem 1.3rem; border-bottom: 1.5px solid var(--border);
+  flex-shrink: 0;
+}
+.chat-title { font-weight: 700; font-size: .95rem; color: var(--ink); }
+.chat-subtitle { font-size: .75rem; color: var(--ink3); font-weight: 500; }
+.chat-close {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 50%;
+  width: 28px; height: 28px; cursor: pointer; font-size: .9rem;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink2); transition: all .2s;
+}
+.chat-close:hover { background: var(--red-light); color: var(--red); }
+
+.chat-messages {
+  flex: 1; overflow-y: auto; padding: 1rem 1.1rem;
+  display: flex; flex-direction: column; gap: .75rem;
+}
+
+.msg { max-width: 88%; font-size: .88rem; line-height: 1.65; font-weight: 500; }
+.msg-user {
+  align-self: flex-end; background: var(--teal); color: #fff;
+  border-radius: 14px 14px 4px 14px; padding: .65rem .9rem;
+}
+.msg-ai {
+  align-self: flex-start; background: var(--bg2); color: var(--ink);
+  border: 1.5px solid var(--border); border-radius: 14px 14px 14px 4px;
+  padding: .65rem .9rem;
+}
+.msg-ai.loading { color: var(--ink3); font-style: italic; }
+
+.chat-input-row {
+  display: flex; gap: .6rem; padding: .9rem 1.1rem;
+  border-top: 1.5px solid var(--border); flex-shrink: 0;
+}
+.chat-input {
+  flex: 1; background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: 11px; padding: .6rem .9rem; font-size: .88rem;
+  color: var(--ink); outline: none; transition: border-color .2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.chat-input:focus { border-color: var(--teal); }
+.chat-send {
+  background: var(--teal); color: #fff; border: none;
+  border-radius: 11px; padding: .6rem 1rem; font-size: .88rem;
+  font-weight: 700; cursor: pointer; transition: all .2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.chat-send:hover { background: #0f766e; }
+.chat-send:disabled { opacity: .4; cursor: not-allowed; }
+
+.chat-overlay {
+  position: fixed; inset: 0; background: rgba(26,35,64,.18);
+  z-index: 199; display: none;
+}
+.chat-overlay.open { display: block; }
+
+@media (max-width: 520px) {
+  .home-hero h1 { font-size: 2.1rem; }
+  .tabs { gap: .2rem; }
+  .tab { padding: .5rem .65rem; font-size: .76rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════
+     HOME SCREEN
+════════════════════════════════ -->
+<div class="screen active" id="screen-home">
+  <div class="wrap">
+    <div class="topnav">
+      <div class="logo-mark">Chem<span>Hub</span></div>
+      <div style="font-size:.78rem;color:var(--ink3);font-weight:600;">Stoichiometry Unit</div>
+    </div>
+
+    <div class="home-hero">
+      <h1>Master <em>Stoichiometry</em><br>one step at a time.</h1>
+      <p>Seven topics. Five layers of learning per topic. An AI tutor on standby. Built for Honors Chem.</p>
+    </div>
+
+    <div class="roadmap-label">Your Roadmap</div>
+    <div class="roadmap" id="roadmap"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     TOPIC SCREEN
+════════════════════════════════ -->
+<div class="screen" id="screen-topic">
+  <div class="wrap">
+    <div class="topnav">
+      <div class="logo-mark">Chem<span>Hub</span></div>
+      <button class="back-btn" onclick="goHome()">← All Topics</button>
+    </div>
+
+    <div class="topic-header">
+      <h2 id="topicTitle"></h2>
+      <p id="topicSubtitle"></p>
+    </div>
+
+    <div class="tabs" id="tabRow">
+      <button class="tab active" onclick="switchTab(0)">📖 Concept</button>
+      <button class="tab" onclick="switchTab(1)">✏️ Worked Example</button>
+      <button class="tab" onclick="switchTab(2)">🟢 Simple Q</button>
+      <button class="tab" onclick="switchTab(3)">🔶 Applied Q</button>
+      <button class="tab" onclick="switchTab(4)">📝 Exam MCQ</button>
+    </div>
+
+    <!-- Concept -->
+    <div class="tab-panel active" id="panel-0">
+      <div id="conceptChunks"></div>
+      <button class="proceed-btn" id="proceedBtn" onclick="switchTab(1)">
+        Ready for a worked example →
+      </button>
+    </div>
+
+    <!-- Worked Example -->
+    <div class="tab-panel" id="panel-1">
+      <div id="workedSteps"></div>
+      <button class="proceed-btn" id="proceedBtn2" onclick="switchTab(2)" style="display:none;">
+        Start Simple Practice →
+      </button>
+    </div>
+
+    <!-- Simple Q -->
+    <div class="tab-panel" id="panel-2">
+      <div class="practice-header-row">
+        <div style="font-size:.82rem;font-weight:700;color:var(--ink2);">One skill at a time. Get comfortable first.</div>
+        <div class="pstats">
+          <div class="pstat">✓ <span id="s-correct">0</span></div>
+          <div class="pstat">✗ <span id="s-wrong">0</span></div>
+        </div>
+      </div>
+      <div id="simpleQCard"></div>
+    </div>
+
+    <!-- Applied Q -->
+    <div class="tab-panel" id="panel-3">
+      <div class="practice-header-row">
+        <div style="font-size:.82rem;font-weight:700;color:var(--ink2);">Multi-step problems. Think through the chain.</div>
+        <div class="pstats">
+          <div class="pstat">✓ <span id="a-correct">0</span></div>
+          <div class="pstat">✗ <span id="a-wrong">0</span></div>
+        </div>
+      </div>
+      <div id="appliedQCard"></div>
+    </div>
+
+    <!-- MCQ -->
+    <div class="tab-panel" id="panel-4">
+      <div class="practice-header-row">
+        <div style="font-size:.82rem;font-weight:700;color:var(--ink2);">Exam-style. Four choices. No hints.</div>
+        <div class="pstats">
+          <div class="pstat">✓ <span id="m-correct">0</span></div>
+          <div class="pstat">✗ <span id="m-wrong">0</span></div>
+        </div>
+      </div>
+      <div id="mcqCard"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     AI TUTOR
+════════════════════════════════ -->
+<button class="chat-fab" onclick="toggleChat()" title="Ask AI Tutor">🧪</button>
+<div class="chat-fab-label">Ask the tutor</div>
+<div class="chat-overlay" id="chatOverlay" onclick="toggleChat()"></div>
+
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-header">
+    <div>
+      <div class="chat-title">AI Chemistry Tutor</div>
+      <div class="chat-subtitle">Ask anything about stoichiometry</div>
+    </div>
+    <button class="chat-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="msg msg-ai">Hi! I'm your chem tutor. Ask me anything about stoichiometry — moles, limiting reactants, percent yield, whatever you're confused about. I'll explain it step by step. 🧪</div>
+  </div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chatInput" placeholder="Ask a question..." autocomplete="off">
+    <button class="chat-send" id="chatSend" onclick="sendChat()">Send</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  TOPIC DATA
+// ══════════════════════════════════════════════════════════
+const TOPICS = [
+  {
+    id: 0,
+    name: "What is a Mole?",
+    subtitle: "The foundation of all stoichiometry — understanding counting in chemistry",
+    concept: [
+      {
+        title: "Chemistry has a counting problem",
+        body: "Atoms and molecules are <strong>incredibly tiny</strong>. A single water molecule is about 0.0000000003 meters wide. If you tried to count individual atoms one by one, you'd never finish — even at a billion per second, one gram of hydrogen would take longer than the age of the universe to count.",
+        analogy: "Imagine counting grains of sand on every beach on Earth — one by one. That's the scale chemists were dealing with. They needed a better unit."
+      },
+      {
+        title: "The mole is just a number",
+        body: "A <strong>mole</strong> is simply a specific count of particles: <strong>6.022 × 10²³</strong>. This is called Avogadro's number. Just like 'a dozen' means 12 of anything, 'a mole' means 6.022 × 10²³ of anything — atoms, molecules, ions, whatever.",
+        formula: "1 mole = 6.022 × 10²³ particles\n\nJust like:\n1 dozen eggs = 12 eggs\n1 mole of atoms = 602,200,000,000,000,000,000,000 atoms"
+      },
+      {
+        title: "Why this specific number?",
+        body: "Avogadro's number wasn't chosen randomly. It's defined so that <strong>one mole of an element equals its atomic mass in grams</strong>. Carbon has an atomic mass of 12 amu — so one mole of carbon weighs exactly 12 grams. This makes math so much easier.",
+        formula: "Atomic mass of Carbon = 12 amu\n1 mole of Carbon = 12 grams\n\nAtomic mass of Oxygen = 16 amu\n1 mole of Oxygen = 16 grams"
+      }
+    ],
+    worked: {
+      problem: "How many atoms are in 2.5 moles of carbon?",
+      steps: [
+        { title: "Identify what you have and what you want", body: "You have: <strong>2.5 moles</strong> of carbon. You want: <strong>number of atoms</strong>.", math: null },
+        { title: "Write the conversion factor", body: "The bridge between moles and particles is always Avogadro's number.", math: "1 mole = 6.022 × 10²³ atoms" },
+        { title: "Multiply and solve", body: "Multiply moles by Avogadro's number to get atoms.", math: "2.5 mol × 6.022 × 10²³ atoms/mol\n= 2.5 × 6.022 × 10²³\n= 1.506 × 10²⁴ atoms" },
+        { title: "Check your answer", body: "More than 1 mole → more than 6.022 × 10²³ atoms. ✓ Makes sense!", math: "Answer: 1.506 × 10²⁴ atoms" }
+      ]
+    },
+    simpleQ: [
+      { q:"How many particles are in 1 mole of any substance?", a:["6.022×10^23","6.022x10^23","avogadros number","avogadro's number","6.022e23"], hint:"This is Avogadro's number — the definition of a mole.", diff:"easy" },
+      { q:"How many atoms are in 3 moles of helium? (Give your answer as a × 10^b, e.g. 1.807×10^24)", a:["1.807×10^24","1.807x10^24","1.807e24"], hint:"Multiply 3 × 6.022×10²³", diff:"easy" },
+      { q:"A chemist has 12.044 × 10²³ molecules of water. How many moles is that?", a:["2","2 moles","2.0"], hint:"Divide by Avogadro's number: 12.044×10²³ ÷ 6.022×10²³", diff:"med" },
+    ],
+    appliedQ: [
+      { q:"A sample contains 9.033 × 10²³ molecules of CO₂. How many moles of CO₂ is this? Then, how many total atoms are present? (CO₂ has 3 atoms per molecule)", a:["4.5 moles, 2.71×10^24","1.5 moles, 4.5 moles"], hint:"Step 1: divide by Avogadro's. Step 2: multiply moles of CO₂ by 3 atoms/molecule × Avogadro's.", diff:"med" },
+    ],
+    mcq: [
+      { q:"Which of the following best defines one mole of a substance?", opts:["The mass in grams equal to the atomic mass","6.022 × 10²³ representative particles","The number of protons in the nucleus","1 gram of any pure substance"], correct:1, explain:"A mole is defined as 6.022 × 10²³ representative particles (Avogadro's number). The atomic mass connection is a consequence, not the definition." },
+      { q:"How many atoms are present in 0.5 moles of neon (Ne)?", opts:["3.011 × 10²³","6.022 × 10²³","1.204 × 10²⁴","1.5 × 10²³"], correct:0, explain:"0.5 × 6.022×10²³ = 3.011×10²³ atoms." },
+      { q:"A student has 1.204 × 10²⁴ molecules of H₂O. How many moles does she have?", opts:["0.5 mol","1.0 mol","2.0 mol","12.04 mol"], correct:2, explain:"1.204×10²⁴ ÷ 6.022×10²³ = 2.0 mol." },
+    ]
+  },
+
+  {
+    id: 1,
+    name: "Molar Mass & Conversions",
+    subtitle: "Converting between grams, moles, and particles",
+    concept: [
+      {
+        title: "Molar mass: the bridge between grams and moles",
+        body: "The <strong>molar mass</strong> of an element is its atomic mass from the periodic table, but expressed in grams per mole (g/mol). For compounds, you add up the molar masses of all the atoms in the formula.",
+        formula: "Molar mass of H₂O:\nH: 1.008 g/mol × 2 = 2.016 g/mol\nO: 16.00 g/mol × 1 = 16.00 g/mol\nTotal: 18.016 g/mol"
+      },
+      {
+        title: "The conversion triangle",
+        body: "There are three quantities you'll always convert between: <strong>grams ↔ moles ↔ particles</strong>. The molar mass converts grams↔moles. Avogadro's number converts moles↔particles. You always go through moles — it's the middle step.",
+        formula: "grams ÷ molar mass → moles → × Avogadro's → particles\nparticles ÷ Avogadro's → moles → × molar mass → grams"
+      },
+      {
+        title: "Dimensional analysis: let the units guide you",
+        body: "Always <strong>write out your units</strong> and cancel them like fractions. If you end up with the right unit, your setup is correct. This is called dimensional analysis (or the factor-label method).",
+        formula: "Example: grams of H₂O → moles\n\n44 g H₂O × (1 mol / 18.016 g) = 2.44 mol\n           ↑ the 'g' cancels, leaving 'mol' ✓"
+      }
+    ],
+    worked: {
+      problem: "How many moles are in 58.5 g of NaCl? (Na = 22.99, Cl = 35.45)",
+      steps: [
+        { title: "Find the molar mass of NaCl", body: "Add the atomic masses from the periodic table.", math: "Na: 22.99 g/mol\nCl: 35.45 g/mol\nNaCl: 22.99 + 35.45 = 58.44 g/mol" },
+        { title: "Set up the conversion", body: "Use molar mass as a conversion factor. You want grams to cancel and moles to remain.", math: "58.5 g NaCl × (1 mol NaCl / 58.44 g NaCl)" },
+        { title: "Calculate", body: "Divide and check that units cancel properly.", math: "58.5 / 58.44 = 1.001 mol NaCl\n\nThe 'g NaCl' cancels → left with 'mol' ✓" },
+        { title: "Final answer", body: "Always round to the correct sig figs based on given data.", math: "≈ 1.00 mol NaCl" }
+      ]
+    },
+    simpleQ: [
+      { q:"What is the molar mass of O₂? (O = 16.00 g/mol)", a:["32","32 g/mol","32.00","32.00 g/mol"], hint:"O₂ has 2 oxygen atoms. 16.00 × 2 = ?", diff:"easy" },
+      { q:"How many moles are in 36 g of H₂O? (molar mass = 18 g/mol)", a:["2","2.0","2 mol","2.0 mol"], hint:"moles = grams ÷ molar mass = 36 ÷ 18", diff:"easy" },
+      { q:"What is the mass of 3.0 mol of CO₂? (C=12, O=16)", a:["132","132 g","132.0","132.0 g"], hint:"Molar mass of CO₂ = 12 + 16×2 = 44 g/mol. Then 3.0 × 44 = ?", diff:"med" },
+    ],
+    appliedQ: [
+      { q:"How many molecules are in 9.0 g of H₂O? Give answer in scientific notation (e.g. 3.01×10^23)", a:["3.01×10^23","3.011×10^23","3.01e23"], hint:"Step 1: 9.0g ÷ 18g/mol = 0.5 mol. Step 2: 0.5 × 6.022×10²³ = ?", diff:"med" },
+    ],
+    mcq: [
+      { q:"What is the molar mass of Ca(OH)₂? (Ca=40.08, O=16.00, H=1.008)", opts:["57.09 g/mol","74.09 g/mol","74.10 g/mol","56.08 g/mol"], correct:1, explain:"Ca(OH)₂: 40.08 + 2(16.00 + 1.008) = 40.08 + 34.016 = 74.096 ≈ 74.09 g/mol." },
+      { q:"How many moles are in 22 g of CO₂? (molar mass = 44 g/mol)", opts:["0.5 mol","2.0 mol","22 mol","0.25 mol"], correct:0, explain:"22 ÷ 44 = 0.5 mol." },
+      { q:"A sample of NaCl has 1.204 × 10²⁴ formula units. What is its mass? (molar mass = 58.44 g/mol)", opts:["58.44 g","116.9 g","29.22 g","234 g"], correct:1, explain:"1.204×10²⁴ ÷ 6.022×10²³ = 2.0 mol. 2.0 × 58.44 = 116.88 ≈ 116.9 g." },
+    ]
+  },
+
+  {
+    id: 2,
+    name: "Mole Ratios",
+    subtitle: "Reading chemical equations as recipes — the key to all stoichiometry",
+    concept: [
+      {
+        title: "A balanced equation is a recipe",
+        body: "When you bake cookies and a recipe says '2 cups flour + 1 cup sugar → 24 cookies,' the ratio 2:1:24 is fixed. Chemical equations work the same way. The <strong>coefficients</strong> (the big numbers in front of formulas) tell you the ratio of moles.",
+        analogy: "2H₂ + O₂ → 2H₂O means: for every 2 moles of H₂ and 1 mole of O₂ you use, you get 2 moles of H₂O. Just like a recipe."
+      },
+      {
+        title: "Mole ratios are conversion factors",
+        body: "From any balanced equation, you can write a <strong>mole ratio</strong> between any two substances. These ratios become conversion factors in your stoichiometry calculations. The coefficients ARE the mole ratio.",
+        formula: "For: N₂ + 3H₂ → 2NH₃\n\nMole ratios:\n• 1 mol N₂ : 3 mol H₂\n• 1 mol N₂ : 2 mol NH₃\n• 3 mol H₂ : 2 mol NH₃\n(and all their inverses)"
+      },
+      {
+        title: "The mole ratio is the bridge",
+        body: "In every stoichiometry problem, you'll convert moles of what you're <strong>given</strong> → moles of what you <strong>want</strong> using the mole ratio. This is the single most important step in all of stoichiometry.",
+        formula: "mol of given × (mol of wanted / mol of given) = mol of wanted\n              ↑ this fraction = the mole ratio from the equation"
+      }
+    ],
+    worked: {
+      problem: "N₂ + 3H₂ → 2NH₃. How many moles of NH₃ are produced from 6 moles of H₂?",
+      steps: [
+        { title: "Identify given and wanted", body: "Given: <strong>6 mol H₂</strong>. Wanted: <strong>mol NH₃</strong>.", math: null },
+        { title: "Find the mole ratio", body: "From the equation: 3 mol H₂ produces 2 mol NH₃. So the ratio is (2 mol NH₃ / 3 mol H₂).", math: "Mole ratio: 2 mol NH₃ / 3 mol H₂" },
+        { title: "Multiply given by mole ratio", body: "Set up so that mol H₂ cancels, leaving mol NH₃.", math: "6 mol H₂ × (2 mol NH₃ / 3 mol H₂)\n= (6 × 2) / 3 mol NH₃\n= 12/3 = 4 mol NH₃" },
+        { title: "Answer", body: "Check: more H₂ than the ratio calls for means more NH₃ produced. ✓", math: "4 mol NH₃ produced" }
+      ]
+    },
+    simpleQ: [
+      { q:"For: 2H₂ + O₂ → 2H₂O. What is the mole ratio of H₂ to H₂O?", a:["1:1","2:2","1 to 1","2 to 2"], hint:"Look at the coefficients: 2 mol H₂ produces 2 mol H₂O. Simplify.", diff:"easy" },
+      { q:"For: N₂ + 3H₂ → 2NH₃. How many moles of NH₃ form from 3 mol of N₂?", a:["6","6 mol","6.0"], hint:"Ratio: 1 mol N₂ → 2 mol NH₃. So 3 mol N₂ → ?", diff:"easy" },
+      { q:"For: 2H₂ + O₂ → 2H₂O. How many moles of O₂ are needed to make 10 mol of H₂O?", a:["5","5 mol","5.0"], hint:"Ratio: 1 mol O₂ → 2 mol H₂O. So ? mol O₂ → 10 mol H₂O.", diff:"med" },
+    ],
+    appliedQ: [
+      { q:"For: CH₄ + 2O₂ → CO₂ + 2H₂O. If 4 mol of CH₄ is burned, how many moles of O₂ are consumed and how many moles of H₂O are produced?", a:["8 mol O2, 8 mol H2O","8 and 8","O2: 8, H2O: 8"], hint:"CH₄:O₂ ratio is 1:2. CH₄:H₂O ratio is 1:2. Multiply 4 mol by each ratio.", diff:"med" },
+    ],
+    mcq: [
+      { q:"For the reaction 4Fe + 3O₂ → 2Fe₂O₃, what is the mole ratio of Fe to Fe₂O₃?", opts:["1:1","2:1","4:2 (or 2:1)","3:2"], correct:2, explain:"From the equation: 4 mol Fe produces 2 mol Fe₂O₃. Ratio = 4:2 = 2:1." },
+      { q:"Using N₂ + 3H₂ → 2NH₃, how many moles of H₂ are needed to produce 8 mol NH₃?", opts:["4 mol","8 mol","12 mol","24 mol"], correct:2, explain:"Ratio: 3 mol H₂ per 2 mol NH₃. 8 mol NH₃ × (3/2) = 12 mol H₂." },
+      { q:"For 2SO₂ + O₂ → 2SO₃, which mole ratio is INCORRECT?", opts:["2 mol SO₂ : 1 mol O₂","1 mol O₂ : 2 mol SO₃","2 mol SO₂ : 2 mol SO₃","2 mol O₂ : 2 mol SO₃"], correct:3, explain:"The coefficient of O₂ is 1, not 2. So 2 mol O₂ : 2 mol SO₃ is wrong; it should be 1:2." },
+    ]
+  },
+
+  {
+    id: 3,
+    name: "Stoichiometric Calculations",
+    subtitle: "The full gram-to-gram conversion chain",
+    concept: [
+      {
+        title: "The full stoichiometry roadmap",
+        body: "Most real stoichiometry problems give you <strong>grams of one substance</strong> and ask for <strong>grams of another</strong>. You can't jump straight there — you always have to go through moles. The path is always the same 3 steps.",
+        formula: "grams A → moles A → moles B → grams B\n\nStep 1: ÷ molar mass of A (grams → moles)\nStep 2: × mole ratio (moles A → moles B)\nStep 3: × molar mass of B (moles → grams)"
+      },
+      {
+        title: "Always write out units",
+        body: "The most common mistakes in stoichiometry are <strong>setting up conversion factors upside down</strong>. Always write out every unit and make sure they cancel correctly. If your units don't cancel to give you what you want, flip the fraction.",
+        formula: "✓ Correct:\n44 g CO₂ × (1 mol CO₂/44 g CO₂) × (2 mol H₂O/1 mol CO₂) × (18 g H₂O/1 mol H₂O)\n\n✗ Wrong: if 'g CO₂' doesn't cancel, you flipped something"
+      }
+    ],
+    worked: {
+      problem: "2H₂ + O₂ → 2H₂O. How many grams of H₂O form when 4.0 g of H₂ reacts completely? (H=1, O=16)",
+      steps: [
+        { title: "Step 1: grams H₂ → moles H₂", body: "Molar mass of H₂ = 2.0 g/mol", math: "4.0 g H₂ × (1 mol H₂ / 2.0 g H₂) = 2.0 mol H₂" },
+        { title: "Step 2: moles H₂ → moles H₂O", body: "From equation: 2 mol H₂ → 2 mol H₂O. Ratio = 1:1.", math: "2.0 mol H₂ × (2 mol H₂O / 2 mol H₂) = 2.0 mol H₂O" },
+        { title: "Step 3: moles H₂O → grams H₂O", body: "Molar mass of H₂O = 18.0 g/mol", math: "2.0 mol H₂O × (18.0 g H₂O / 1 mol H₂O) = 36.0 g H₂O" },
+        { title: "Final answer", body: "Always state units clearly!", math: "36.0 g of H₂O produced" }
+      ]
+    },
+    simpleQ: [
+      { q:"For 2H₂ + O₂ → 2H₂O, how many moles of O₂ are needed for 4 mol of H₂?", a:["2","2.0","2 mol"], hint:"Ratio H₂:O₂ = 2:1. So 4 mol H₂ needs 4×(1/2) mol O₂.", diff:"easy" },
+      { q:"For N₂ + 3H₂ → 2NH₃, how many grams of NH₃ form from 3.0 mol N₂? (N=14, H=1)", a:["102","102 g","102.0"], hint:"3 mol N₂ → 6 mol NH₃ (ratio 1:2). Then 6 × 17 g/mol = ?", diff:"med" },
+    ],
+    appliedQ: [
+      { q:"CH₄ + 2O₂ → CO₂ + 2H₂O. How many grams of CO₂ are produced from 8.0 g of CH₄? (C=12, H=1, O=16)", a:["22","22 g","22.0","22.0 g"], hint:"8.0 g CH₄ ÷ 16 g/mol = 0.5 mol CH₄. Ratio 1:1 → 0.5 mol CO₂. 0.5 × 44 g/mol = ?", diff:"hard" },
+    ],
+    mcq: [
+      { q:"For 2Mg + O₂ → 2MgO, how many grams of MgO form from 4.86 g of Mg? (Mg=24.3, O=16.0)", opts:["4.05 g","8.05 g","16.10 g","2.43 g"], correct:1, explain:"4.86÷24.3=0.2 mol Mg. Ratio 1:1 → 0.2 mol MgO. 0.2×40.3=8.06≈8.05 g." },
+      { q:"Which is the correct order for a gram-to-gram stoichiometry problem?", opts:["g→moles→moles→g","moles→g→moles→g","g→g→moles→moles","moles→moles→g→g"], correct:0, explain:"You always: convert grams to moles (÷ molar mass), apply mole ratio, convert moles to grams (× molar mass)." },
+      { q:"For C₃H₈ + 5O₂ → 3CO₂ + 4H₂O, how many moles of O₂ are needed to fully combust 2 mol C₃H₈?", opts:["5 mol","10 mol","15 mol","2.5 mol"], correct:1, explain:"Ratio C₃H₈:O₂ = 1:5. So 2 mol × 5 = 10 mol O₂." },
+    ]
+  },
+
+  {
+    id: 4,
+    name: "Limiting Reactant",
+    subtitle: "When you run out of one ingredient before the other",
+    concept: [
+      {
+        title: "Not all reactants run out at the same time",
+        body: "Imagine making sandwiches: you have 10 slices of bread and 3 pieces of cheese. Each sandwich needs 2 slices of bread and 1 piece of cheese. You can make at most <strong>3 sandwiches</strong> before you run out of cheese — even though you still have bread left. Cheese is the <strong>limiting reactant</strong>.",
+        analogy: "In chemistry: whichever reactant runs out first CONTROLS how much product you can make. That's the limiting reactant."
+      },
+      {
+        title: "How to find the limiting reactant",
+        body: "Convert the given amount of <strong>each reactant</strong> separately to moles of product. Whichever reactant gives you the <strong>smaller amount of product</strong> is the limiting reactant — because it runs out first.",
+        formula: "Method:\n1. Convert each reactant → moles of product\n2. The reactant that gives LESS product = limiting reactant\n3. The amount of product from the LR = theoretical yield"
+      },
+      {
+        title: "The excess reactant",
+        body: "The reactant that is <strong>NOT</strong> the limiting reactant is called the <strong>excess reactant</strong>. Some of it is left over after the reaction stops. You can calculate how much is left over using the limiting reactant's amount.",
+      }
+    ],
+    worked: {
+      problem: "2H₂ + O₂ → 2H₂O. You have 4 mol H₂ and 3 mol O₂. Which is the limiting reactant? How much H₂O forms?",
+      steps: [
+        { title: "Convert each reactant to moles of product", body: "Calculate how much H₂O each reactant would produce IF it were the only limiting factor.", math: "H₂: 4 mol H₂ × (2 mol H₂O / 2 mol H₂) = 4 mol H₂O\nO₂: 3 mol O₂ × (2 mol H₂O / 1 mol O₂) = 6 mol H₂O" },
+        { title: "Compare the results", body: "H₂ gives 4 mol H₂O. O₂ gives 6 mol H₂O. The smaller number wins — that reactant runs out first.", math: "H₂ → 4 mol H₂O  ← SMALLER → Limiting Reactant\nO₂ → 6 mol H₂O  → Excess Reactant" },
+        { title: "State the answer", body: "The limiting reactant controls the actual yield.", math: "Limiting reactant: H₂\nTheoretical yield: 4 mol H₂O" }
+      ]
+    },
+    simpleQ: [
+      { q:"In a reaction, reactant A produces 3 mol of product. Reactant B produces 5 mol of the same product. Which is the limiting reactant?", a:["A","reactant a","a"], hint:"The limiting reactant is the one that produces LESS product.", diff:"easy" },
+      { q:"For 2H₂ + O₂ → 2H₂O, you have 6 mol H₂ and 2 mol O₂. How many moles of H₂O can form?", a:["4","4 mol","4.0"], hint:"Check H₂: 6×(2/2)=6 mol H₂O. Check O₂: 2×(2/1)=4 mol H₂O. LR gives less.", diff:"med" },
+    ],
+    appliedQ: [
+      { q:"N₂ + 3H₂ → 2NH₃. You have 5 mol N₂ and 9 mol H₂. (a) Which is limiting? (b) How many moles of NH₃ form?", a:["H2 is limiting, 6 mol NH3","hydrogen, 6","H2, 6"], hint:"N₂: 5×(2/1)=10 mol NH₃. H₂: 9×(2/3)=6 mol NH₃. H₂ gives less → LR. Product = 6 mol.", diff:"hard" },
+    ],
+    mcq: [
+      { q:"For 2Al + 3Cl₂ → 2AlCl₃, you have 4 mol Al and 4 mol Cl₂. Which is the limiting reactant?", opts:["Al","Cl₂","Both are limiting","Neither — they're equal"], correct:1, explain:"Al: 4×(2/2)=4 mol AlCl₃. Cl₂: 4×(2/3)=2.67 mol AlCl₃. Cl₂ gives less → Cl₂ is limiting." },
+      { q:"For a reaction with two reactants, the limiting reactant is always:", opts:["The one with the smaller mass","The one with the smaller number of moles","The one that produces less product when calculated separately","The one listed first in the equation"], correct:2, explain:"The limiting reactant is identified by calculating how much product each reactant would yield — the one giving less product is the LR." },
+      { q:"For 2H₂ + O₂ → 2H₂O, you start with 6 mol H₂ and 2 mol O₂. How many moles of H₂O are produced?", opts:["6 mol","4 mol","8 mol","2 mol"], correct:1, explain:"H₂→6 mol H₂O, O₂→4 mol H₂O. O₂ is limiting. Theoretical yield = 4 mol H₂O." },
+    ]
+  },
+
+  {
+    id: 5,
+    name: "Excess Reactant",
+    subtitle: "Calculating how much is left over after the reaction stops",
+    concept: [
+      {
+        title: "The reaction stops when the LR runs out",
+        body: "Once the <strong>limiting reactant</strong> is completely used up, the reaction stops — even if there's still excess reactant sitting around. The excess reactant is like leftover bread after you've used up all the cheese.",
+        analogy: "Sandwich analogy: 10 bread slices, 3 cheese slices, 2 bread per sandwich → 3 sandwiches made, 4 bread slices left over."
+      },
+      {
+        title: "How to calculate excess remaining",
+        body: "Start with how much excess reactant you had. Use the <strong>limiting reactant's amount</strong> to calculate how much excess reactant was actually used up. Subtract to find what's left.",
+        formula: "Excess remaining = Initial amount − Amount used\n\nAmount used = moles of LR × (mole ratio of excess/LR)\n               then convert to grams if needed"
+      }
+    ],
+    worked: {
+      problem: "2H₂ + O₂ → 2H₂O. Start: 4 mol H₂ and 3 mol O₂. H₂ is limiting. How much O₂ is left over?",
+      steps: [
+        { title: "Use the LR to find O₂ consumed", body: "Use moles of H₂ (LR) and the mole ratio to find how much O₂ was used.", math: "4 mol H₂ × (1 mol O₂ / 2 mol H₂) = 2 mol O₂ used" },
+        { title: "Subtract from what you started with", body: "You started with 3 mol O₂. 2 mol was consumed.", math: "3 mol O₂ − 2 mol O₂ = 1 mol O₂ remaining" },
+        { title: "Answer", body: "Always state excess remaining clearly.", math: "1 mol O₂ in excess (left over)" }
+      ]
+    },
+    simpleQ: [
+      { q:"A reaction uses 3 mol of O₂. You started with 5 mol of O₂. How many moles of O₂ remain?", a:["2","2 mol","2.0"], hint:"5 − 3 = ?", diff:"easy" },
+      { q:"2H₂ + O₂ → 2H₂O. Start: 6 mol H₂, 2 mol O₂. O₂ is the LR. How many mol of H₂ are left over?", a:["2","2 mol","2.0"], hint:"O₂ used: 2 mol. H₂ consumed by 2 mol O₂: 2×(2/1) = 4 mol. Remaining: 6−4.", diff:"med" },
+    ],
+    appliedQ: [
+      { q:"N₂ + 3H₂ → 2NH₃. Start: 5 mol N₂ and 9 mol H₂. H₂ is limiting. How many moles of N₂ remain?", a:["2","2 mol","2.0"], hint:"H₂ used = 9 mol. N₂ used by 9 mol H₂: 9×(1/3) = 3 mol N₂ used. Remaining: 5−3.", diff:"hard" },
+    ],
+    mcq: [
+      { q:"For 2Al + 3Cl₂ → 2AlCl₃, start with 4 mol Al and 4 mol Cl₂. Cl₂ is limiting. How much Al is left over?", opts:["0 mol","1.33 mol","2.67 mol","4 mol"], correct:1, explain:"4 mol Cl₂ × (2 mol Al / 3 mol Cl₂) = 2.67 mol Al used. 4 − 2.67 = 1.33 mol Al excess." },
+      { q:"Which statement about excess reactant is correct?", opts:["It determines how much product forms","It is completely consumed in the reaction","Some of it remains after the reaction ends","It has a smaller molar mass than the LR"], correct:2, explain:"The excess reactant is leftover — it's NOT the one that runs out. The limiting reactant controls how much product forms." },
+      { q:"For 2H₂ + O₂ → 2H₂O: 6 mol H₂ and 2 mol O₂. O₂ is the limiting reactant. How many moles of H₂ are left unreacted?", opts:["0 mol","2 mol","4 mol","6 mol"], correct:1, explain:"2 mol O₂ × (2 mol H₂/1 mol O₂) = 4 mol H₂ used. 6−4 = 2 mol H₂ left over." },
+    ]
+  },
+
+  {
+    id: 6,
+    name: "Percent Yield",
+    subtitle: "Why real experiments never give you exactly what the math predicts",
+    concept: [
+      {
+        title: "Theory vs. reality",
+        body: "In real chemistry, you rarely get <strong>100% of what the math predicts</strong>. Product spills, reactions are incomplete, purification loses some product. The <strong>theoretical yield</strong> is what stoichiometry says you should get. The <strong>actual yield</strong> is what you actually collect in the lab.",
+        analogy: "If a recipe says you'll get 24 cookies but you accidentally burn 4, your actual yield is 20. Your percent yield is 20/24 × 100 = 83.3%."
+      },
+      {
+        title: "The percent yield formula",
+        body: "Percent yield tells you how efficient your reaction was. Higher is better. 100% is perfect (theoretical). In Honors Chem, you'll often see values between 70–95%.",
+        formula: "% Yield = (Actual Yield / Theoretical Yield) × 100\n\n• Actual yield = measured in the lab (given in problem)\n• Theoretical yield = calculated from stoichiometry\n• % Yield is always ≤ 100%"
+      },
+      {
+        title: "Common sources of error",
+        body: "Percent yield below 100% happens because: product sticks to glassware, side reactions produce unwanted products, the reaction doesn't go to completion, or product is lost during filtration/purification. <strong>Never above 100%</strong> — if it is, something's wrong with the measurement or calculation."
+      }
+    ],
+    worked: {
+      problem: "A reaction theoretically yields 8.0 g of product. A student collects 6.8 g. What is the percent yield?",
+      steps: [
+        { title: "Identify theoretical and actual yield", body: "Read the problem carefully to find both values.", math: "Theoretical yield = 8.0 g\nActual yield = 6.8 g" },
+        { title: "Apply the formula", body: "Plug into % yield = (actual/theoretical) × 100", math: "% Yield = (6.8 g / 8.0 g) × 100" },
+        { title: "Calculate", body: "Divide first, then multiply by 100.", math: "= 0.85 × 100 = 85%" },
+        { title: "Interpret", body: "85% yield is reasonable for a lab experiment. It means 15% of the expected product was lost.", math: "% Yield = 85%" }
+      ]
+    },
+    simpleQ: [
+      { q:"Theoretical yield = 20 g. Actual yield = 17 g. What is the percent yield?", a:["85","85%","85.0","85.0%"], hint:"(17/20) × 100 = ?", diff:"easy" },
+      { q:"A student collects 9.0 g of product. The theoretical yield is 12.0 g. What is the percent yield?", a:["75","75%","75.0","75.0%"], hint:"(9/12) × 100 = ?", diff:"easy" },
+      { q:"If the percent yield is 80% and the theoretical yield is 25 g, what is the actual yield?", a:["20","20 g","20.0"], hint:"actual = (% yield / 100) × theoretical = 0.80 × 25", diff:"med" },
+    ],
+    appliedQ: [
+      { q:"2Mg + O₂ → 2MgO. A student starts with 4.86 g Mg (Mg=24.3, O=16). Theoretical MgO = 8.05 g. She collects 7.24 g. What is the percent yield?", a:["90","90%","89.9","89.9%","90.0%"], hint:"(7.24/8.05) × 100 = ?", diff:"hard" },
+    ],
+    mcq: [
+      { q:"Theoretical yield = 15.0 g. Actual yield = 12.0 g. What is the percent yield?", opts:["80%","75%","125%","20%"], correct:0, explain:"(12.0/15.0) × 100 = 80%." },
+      { q:"A student reports a percent yield of 105%. This most likely means:", opts:["The reaction was highly efficient","The actual yield exceeded theoretical yield due to a measurement error","The product absorbed moisture from the air or measurement error occurred","The limiting reactant was not fully consumed"], correct:2, explain:"% yield cannot exceed 100% in theory. Values over 100% usually indicate measurement error, impure product, or absorbed moisture adding mass." },
+      { q:"Which quantity must be calculated from stoichiometry, NOT measured in the lab?", opts:["Actual yield","Percent yield","Theoretical yield","Mass of reactant used"], correct:2, explain:"Theoretical yield comes from stoichiometry calculations. Actual yield is physically measured in the lab." },
+    ]
+  }
+];
+
+// ══════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════
+let currentTopic = null;
+let currentTab = 0;
+let chunkIdx = 0;
+let wsIdx = 0;
+let chatOpen = false;
+
+// Practice state per panel type: s=simple, a=applied, m=mcq
+const pState = {
+  s: { correct:0, wrong:0, attempts:0, answered:false, currentQ:null },
+  a: { correct:0, wrong:0, attempts:0, answered:false, currentQ:null },
+  m: { correct:0, wrong:0, answered:false, selectedOpt:null, currentQ:null }
+};
+
+// ══════════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════════
+function goHome() {
+  document.getElementById('screen-home').classList.add('active');
+  document.getElementById('screen-topic').classList.remove('active');
+}
+
+function openTopic(topic) {
+  currentTopic = topic;
+  currentTab = 0;
+  chunkIdx = 0; wsIdx = 0;
+  pState.s.correct=0; pState.s.wrong=0; pState.s.attempts=0; pState.s.answered=false;
+  pState.a.correct=0; pState.a.wrong=0; pState.a.attempts=0; pState.a.answered=false;
+  pState.m.correct=0; pState.m.wrong=0; pState.m.answered=false;
+
+  document.getElementById('topicTitle').textContent = topic.name;
+  document.getElementById('topicSubtitle').textContent = topic.subtitle;
+
+  buildConcept(topic);
+  buildWorked(topic);
+  buildSimpleQ();
+  buildAppliedQ();
+  buildMCQ();
+
+  updateStats();
+
+  document.getElementById('screen-home').classList.remove('active');
+  const ts = document.getElementById('screen-topic');
+  ts.classList.remove('active');
+  void ts.offsetWidth;
+  ts.classList.add('active');
+
+  switchTab(0);
+}
+
+function switchTab(idx) {
+  currentTab = idx;
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  document.querySelectorAll('.tab-panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+}
+
+// ══════════════════════════════════════════════════════════
+//  CONCEPT PANEL
+// ══════════════════════════════════════════════════════════
+function buildConcept(topic) {
+  const container = document.getElementById('conceptChunks');
+  container.innerHTML = '';
+  document.getElementById('proceedBtn').style.display = 'none';
+
+  topic.concept.forEach((chunk, i) => {
+    const div = document.createElement('div');
+    div.className = 'concept-chunk';
+    div.id = 'chunk-' + i;
+
+    let inner = `<div class="chunk-label">Concept ${i+1} of ${topic.concept.length}</div>
+                 <div class="chunk-title">${chunk.title}</div>
+                 <div class="chunk-body">${chunk.body}</div>`;
+    if (chunk.analogy) inner += `<div class="analogy-box">${chunk.analogy}</div>`;
+    if (chunk.formula) inner += `<div class="formula-box">${chunk.formula}</div>`;
+
+    const isLast = i === topic.concept.length - 1;
+    inner += isLast
+      ? `<button class="next-chunk-btn" onclick="showProceedBtn()">Got it! Show me the worked example →</button>`
+      : `<button class="next-chunk-btn" onclick="revealChunk(${i+1})">Next →</button>`;
+
+    div.innerHTML = inner;
+    container.appendChild(div);
+  });
+
+  setTimeout(() => revealChunk(0), 80);
+}
+
+function revealChunk(idx) {
+  const prev = document.querySelector('.concept-chunk.active-chunk');
+  if (prev) { prev.classList.remove('active-chunk'); prev.querySelector('.next-chunk-btn').style.display='none'; }
+  const el = document.getElementById('chunk-'+idx);
+  if (!el) return;
+  el.classList.add('revealed','active-chunk');
+  el.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+function showProceedBtn() {
+  const prev = document.querySelector('.concept-chunk.active-chunk');
+  if (prev) { prev.classList.remove('active-chunk'); prev.querySelector('.next-chunk-btn').style.display='none'; }
+  const btn = document.getElementById('proceedBtn');
+  btn.style.display = 'block';
+  btn.scrollIntoView({ behavior:'smooth' });
+}
+
+// ══════════════════════════════════════════════════════════
+//  WORKED EXAMPLE
+// ══════════════════════════════════════════════════════════
+function buildWorked(topic) {
+  const container = document.getElementById('workedSteps');
+  container.innerHTML = '';
+  document.getElementById('proceedBtn2').style.display = 'none';
+
+  const prob = document.createElement('div');
+  prob.className = 'concept-chunk revealed';
+  prob.innerHTML = `<div class="chunk-label">Problem</div><div class="chunk-title" style="font-size:1.05rem;">${topic.worked.problem}</div>`;
+  container.appendChild(prob);
+
+  topic.worked.steps.forEach((step, i) => {
+    const div = document.createElement('div');
+    div.className = 'worked-step';
+    div.id = 'ws-' + i;
+
+    const isLast = i === topic.worked.steps.length - 1;
+    div.innerHTML = `
+      <div class="ws-header">
+        <div class="ws-num">${i+1}</div>
+        <div class="ws-title">${step.title}</div>
+      </div>
+      <div class="ws-body">${step.body}</div>
+      ${step.math ? `<div class="ws-math">${step.math}</div>` : ''}
+      ${isLast
+        ? `<button class="next-chunk-btn" onclick="showProceedBtn2()">Ready to practice! →</button>`
+        : `<button class="next-chunk-btn" onclick="revealWS(${i+1})">Next step →</button>`}
+    `;
+    container.appendChild(div);
+  });
+
+  setTimeout(() => revealWS(0), 80);
+}
+
+function revealWS(idx) {
+  const prev = document.querySelector('.worked-step.active-ws');
+  if (prev) { prev.classList.remove('active-ws'); prev.querySelector('.next-chunk-btn').style.display='none'; }
+  const el = document.getElementById('ws-'+idx);
+  if (!el) return;
+  el.classList.add('revealed','active-ws');
+  el.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+function showProceedBtn2() {
+  const prev = document.querySelector('.worked-step.active-ws');
+  if (prev) { prev.classList.remove('active-ws'); prev.querySelector('.next-chunk-btn').style.display='none'; }
+  const btn = document.getElementById('proceedBtn2');
+  btn.style.display = 'block';
+  btn.scrollIntoView({ behavior:'smooth' });
+}
+
+// ══════════════════════════════════════════════════════════
+//  NORMALIZER
+// ══════════════════════════════════════════════════════════
+function norm(s) {
+  return s.toLowerCase().trim()
+    .replace(/\s+/g,' ')
+    .replace(/×/g,'x').replace(/·/g,'')
+    .replace(/\u2212/g,'-')
+    .replace(/[²³⁴⁵⁶]/g, c=>({'²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6'}[c]))
+    .replace(/\^/g,'').replace(/\s/g,'');
+}
+
+function isCorrect(student, accepted) {
+  const s = norm(student);
+  return accepted.some(a => norm(a)===s || s.includes(norm(a)) || norm(a).includes(s));
+}
+
+// ══════════════════════════════════════════════════════════
+//  SIMPLE Q
+// ══════════════════════════════════════════════════════════
+function buildSimpleQ() {
+  pState.s.attempts=0; pState.s.answered=false;
+  const pool = currentTopic.simpleQ;
+  pState.s.currentQ = pool[Math.floor(Math.random()*pool.length)];
+  renderTextQ('simpleQCard', pState.s.currentQ, 's');
+}
+
+function buildAppliedQ() {
+  pState.a.attempts=0; pState.a.answered=false;
+  const pool = currentTopic.appliedQ;
+  pState.a.currentQ = pool[Math.floor(Math.random()*pool.length)];
+  renderTextQ('appliedQCard', pState.a.currentQ, 'a');
+}
+
+function renderTextQ(containerId, q, key) {
+  const c = document.getElementById(containerId);
+  const diffClass = q.diff==='easy'?'diff-easy':q.diff==='med'?'diff-med':'diff-hard';
+  const diffLabel = q.diff==='easy'?'Easy':q.diff==='med'?'Medium':'Hard';
+  c.innerHTML = `
+    <div class="q-card">
+      <div class="q-meta">
+        <div class="q-label">Question</div>
+        <div class="diff-pill ${diffClass}">${diffLabel}</div>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="ans-row">
+        <input class="ans-input" id="ans-${key}" type="text" placeholder="Your answer..." autocomplete="off" autocorrect="off" spellcheck="false">
+        <button class="check-btn" id="check-${key}" onclick="checkTextQ('${key}')">Check</button>
+      </div>
+      <div class="feedback-row" id="fb-${key}"></div>
+      <div class="hint-area">
+        <button class="hint-btn" id="hbtn-${key}" disabled onclick="toggleHint('${key}')">Show hint</button>
+        <div class="hint-lock" id="hlock-${key}">🔒 Try 3 times first</div>
+        <div class="hint-box" id="hbox-${key}">${q.hint}</div>
+      </div>
+      <button class="next-q-btn" id="nxt-${key}" onclick="nextTextQ('${key}')">Next question →</button>
+    </div>
+  `;
+  document.getElementById('ans-'+key).addEventListener('keydown', e => { if(e.key==='Enter') checkTextQ(key); });
+}
+
+function checkTextQ(key) {
+  const ps = pState[key];
+  if (ps.answered) return;
+  const input = document.getElementById('ans-'+key);
+  const val = input.value.trim();
+  if (!val) return;
+
+  ps.attempts++;
+  const fb = document.getElementById('fb-'+key);
+  const hbtn = document.getElementById('hbtn-'+key);
+  const hlock = document.getElementById('hlock-'+key);
+
+  if (isCorrect(val, ps.currentQ.a)) {
+    ps.answered = true; ps.correct++;
+    input.classList.add('correct');
+    fb.className='feedback-row correct'; fb.textContent='✓ Correct!';
+    document.getElementById('check-'+key).disabled = true;
+    document.getElementById('nxt-'+key).classList.add('visible');
+    hlock.style.display='none';
+  } else {
+    if (ps.attempts===1) ps.wrong++;
+    input.classList.add('wrong');
+    const rem = Math.max(0, 3-ps.attempts);
+    fb.className='feedback-row wrong';
+    if (rem>0) {
+      fb.textContent=`✗ Not quite — ${rem} more try${rem===1?'':'ies'} to unlock hint`;
+      hbtn.disabled=true;
+      hlock.textContent=`🔒 ${rem} more try${rem===1?'':'ies'}`;
+    } else {
+      fb.textContent='✗ Not quite — hint unlocked!';
+      hbtn.disabled=false;
+      hlock.textContent='🔓 Hint unlocked';
+    }
+    setTimeout(()=>{ input.classList.remove('wrong'); },600);
+  }
+  updateStats();
+}
+
+function toggleHint(key) {
+  const btn = document.getElementById('hbtn-'+key);
+  if (btn.disabled) return;
+  const box = document.getElementById('hbox-'+key);
+  box.classList.toggle('open');
+  btn.textContent = box.classList.contains('open') ? 'Hide hint' : 'Show hint';
+}
+
+function nextTextQ(key) {
+  if (key==='s') buildSimpleQ();
+  else buildAppliedQ();
+}
+
+// ══════════════════════════════════════════════════════════
+//  MCQ
+// ══════════════════════════════════════════════════════════
+function buildMCQ() {
+  pState.m.answered=false; pState.m.selectedOpt=null;
+  const pool = currentTopic.mcq;
+  pState.m.currentQ = pool[Math.floor(Math.random()*pool.length)];
+  renderMCQ(pState.m.currentQ);
+}
+
+function renderMCQ(q) {
+  const c = document.getElementById('mcqCard');
+  const opts = q.opts.map((o,i) => `
+    <div class="mcq-opt" id="opt-${i}" onclick="selectOpt(${i})">
+      <div class="opt-letter">${['A','B','C','D'][i]}</div>
+      <span>${o}</span>
+    </div>`).join('');
+  c.innerHTML = `
+    <div class="q-card">
+      <div class="q-meta">
+        <div class="q-label">MCQ — Exam Style</div>
+        <div class="diff-pill diff-hard">Exam</div>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="mcq-options">${opts}</div>
+      <div class="feedback-row" id="fb-m"></div>
+      <div class="mcq-explain" id="mcq-explain">${q.explain}</div>
+      <button class="submit-mcq-btn" id="submit-mcq" onclick="submitMCQ()" disabled>Submit Answer</button>
+      <button class="next-q-btn" id="nxt-m" onclick="buildMCQ()">Next question →</button>
+    </div>
+  `;
+}
+
+function selectOpt(idx) {
+  if (pState.m.answered) return;
+  document.querySelectorAll('.mcq-opt').forEach(o => o.classList.remove('selected'));
+  document.getElementById('opt-'+idx).classList.add('selected');
+  pState.m.selectedOpt = idx;
+  document.getElementById('submit-mcq').disabled = false;
+}
+
+function submitMCQ() {
+  if (pState.m.answered || pState.m.selectedOpt===null) return;
+  pState.m.answered = true;
+  const q = pState.m.currentQ;
+  const sel = pState.m.selectedOpt;
+  const fb = document.getElementById('fb-m');
+  const exp = document.getElementById('mcq-explain');
+
+  document.getElementById('opt-'+q.correct).classList.add('correct-opt');
+  if (sel !== q.correct) {
+    document.getElementById('opt-'+sel).classList.add('wrong-opt');
+    fb.className='feedback-row wrong'; fb.textContent='✗ Incorrect';
+    pState.m.wrong++;
+  } else {
+    fb.className='feedback-row correct'; fb.textContent='✓ Correct!';
+    pState.m.correct++;
+  }
+
+  exp.classList.add('visible');
+  document.getElementById('submit-mcq').disabled=true;
+  document.getElementById('nxt-m').classList.add('visible');
+  updateStats();
+}
+
+// ══════════════════════════════════════════════════════════
+//  STATS
+// ══════════════════════════════════════════════════════════
+function updateStats() {
+  document.getElementById('s-correct').textContent = pState.s.correct;
+  document.getElementById('s-wrong').textContent = pState.s.wrong;
+  document.getElementById('a-correct').textContent = pState.a.correct;
+  document.getElementById('a-wrong').textContent = pState.a.wrong;
+  document.getElementById('m-correct').textContent = pState.m.correct;
+  document.getElementById('m-wrong').textContent = pState.m.wrong;
+}
+
+// ══════════════════════════════════════════════════════════
+//  ROADMAP
+// ══════════════════════════════════════════════════════════
+function buildRoadmap() {
+  const container = document.getElementById('roadmap');
+  TOPICS.forEach(t => {
+    const row = document.createElement('div');
+    row.className = 'topic-row';
+    row.onclick = () => openTopic(t);
+    row.innerHTML = `
+      <div class="topic-node" id="node-${t.id}">${t.id+1}</div>
+      <div class="topic-info">
+        <div class="topic-name">${t.name}</div>
+        <div class="topic-desc">${t.subtitle}</div>
+        <div class="topic-progress-bar">
+          ${[0,1,2,3,4].map(i=>`<div class="prog-dot" id="prog-${t.id}-${i}"></div>`).join('')}
+        </div>
+      </div>
+      <div class="topic-arrow">→</div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  AI TUTOR CHAT
+// ══════════════════════════════════════════════════════════
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('chatPanel').classList.toggle('open', chatOpen);
+  document.getElementById('chatOverlay').classList.toggle('open', chatOpen);
+  if (chatOpen) setTimeout(()=>document.getElementById('chatInput').focus(), 350);
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  appendMsg(msg, 'user');
+  input.value = '';
+  document.getElementById('chatSend').disabled = true;
+
+  const loadingId = appendMsg('Thinking…', 'ai loading');
+
+  const history = getChatHistory();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are a patient, encouraging chemistry tutor helping an Honors Chemistry student understand stoichiometry. 
+Your explanations are clear, step-by-step, and use analogies where helpful (e.g. recipes for mole ratios, sandwiches for limiting reactants).
+Topics you cover: moles, Avogadro's number, molar mass, mole ratios, stoichiometric calculations, limiting reactant, excess reactant, percent yield.
+Keep responses focused and concise — no longer than 200 words. Use simple formatting. Never just give answers — guide the student to understand the concept.
+If asked something outside stoichiometry, gently redirect to stoichiometry topics.`,
+        messages: [...history, { role:'user', content: msg }]
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || "Sorry, I couldn't get a response. Try again!";
+    removeMsg(loadingId);
+    appendMsg(reply, 'ai');
+  } catch(e) {
+    removeMsg(loadingId);
+    appendMsg("Connection error — check your internet and try again.", 'ai');
+  }
+
+  document.getElementById('chatSend').disabled = false;
+  input.focus();
+}
+
+let msgIdCounter = 0;
+function appendMsg(text, type) {
+  const id = 'msg-' + (++msgIdCounter);
+  const div = document.createElement('div');
+  div.className = 'msg msg-' + type;
+  div.id = id;
+  div.textContent = text;
+  const msgs = document.getElementById('chatMessages');
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return id;
+}
+function removeMsg(id) { document.getElementById(id)?.remove(); }
+
+function getChatHistory() {
+  const msgs = document.querySelectorAll('#chatMessages .msg');
+  const history = [];
+  msgs.forEach(m => {
+    if (m.classList.contains('msg-user')) history.push({role:'user', content:m.textContent});
+    else if (m.classList.contains('msg-ai') && !m.classList.contains('loading'))
+      history.push({role:'assistant', content:m.textContent});
+  });
+  return history.slice(-10); // last 10 messages for context
+}
+
+document.getElementById('chatInput').addEventListener('keydown', e => {
+  if (e.key==='Enter') sendChat();
+});
+
+// ── Init ──
+buildRoadmap();
+</script>
+</body>
+</html>
